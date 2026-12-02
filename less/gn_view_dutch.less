@@ -2170,9 +2170,6 @@ p {
 // @bars-height: total height of the bars shown above and below the map
 .gn-map-viewer-height(@bars-height) {
   height: calc(~"100vh - @{bars-height}");
-  [ol-map] {
-    height: 100%;
-  }
   .panel-tools {
     max-height: calc(~"100vh - @{bars-height} - 67px");
   }
@@ -2182,9 +2179,12 @@ p {
   padding: 20px;
   position: relative;
   background-color: @gn-background-color;
-  .gn-map-viewer-height(@gn-topbar-height + @gn-crumbpath-height + @gn-bottombar-height);
+  .gn-map-viewer-height((@gn-topbar-height + @gn-crumbpath-height + @gn-bottombar-height));
   min-height: 250px;
   width: 100% !important;
+  [ol-map] {
+    height: 100%;
+  }
   .tools,
   .search-container {
     margin: 20px;
@@ -2276,7 +2276,7 @@ p {
     }
   }
   [gn-main-viewer] {
-    .gn-map-viewer-height(@gn-header-height + @gn-topbar-height + @gn-crumbpath-height + @gn-bottombar-height);
+    .gn-map-viewer-height((@gn-header-height + @gn-topbar-height + @gn-crumbpath-height + @gn-bottombar-height));
   }
 }
 .gn-hide-footer {
@@ -2284,17 +2284,32 @@ p {
     padding-bottom: 0;
   }
   [gn-main-viewer] {
-    .gn-map-viewer-height(@gn-topbar-height + @gn-crumbpath-height);
+    .gn-map-viewer-height((@gn-topbar-height + @gn-crumbpath-height));
+    // core sets the map to 100vh - 51px without the footer
+    [ol-map] {
+      height: 100%;
+    }
   }
   &.gn-logo-in-header [gn-main-viewer] {
-    .gn-map-viewer-height(@gn-header-height + @gn-topbar-height + @gn-crumbpath-height);
+    .gn-map-viewer-height((@gn-header-height + @gn-topbar-height + @gn-crumbpath-height));
   }
+}
+// header turned off (mods.header.enabled): the header and top bar are hidden with
+// ng-show, and no body class tells, so only the breadcrumbs and footer remain
+.gn-top-bar.ng-hide ~ .gn-search-page [gn-main-viewer] {
+  .gn-map-viewer-height((@gn-crumbpath-height + @gn-bottombar-height));
+}
+.gn-hide-footer .gn-top-bar.ng-hide ~ .gn-search-page [gn-main-viewer] {
+  .gn-map-viewer-height(@gn-crumbpath-height);
 }
 // fixed header: leave room for the full top bar (core uses the menu bar height)
 [ng-app^="gn_search_"] body.gn-header-fixed {
   padding-top: @gn-topbar-height;
   &.gn-logo-in-header {
     padding-top: (@gn-header-height + @gn-topbar-height);
+  }
+  &:has(.gn-top-bar.ng-hide) {
+    padding-top: 0;
   }
 }
 
