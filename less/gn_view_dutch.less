@@ -2162,13 +2162,24 @@ p {
 }
 
 // map page
+// The map fills the window below the header, top bar and breadcrumbs and above the
+// footer. The top bar is the menu bar plus its padding-top and 5px bottom border
+// (see .gn-top-bar); the header (logo in header) and footer depend on the UI settings.
+@gn-topbar-height: (@gn-menubar-height + @gn-spacing + 5px);
+
+// @bars-height: total height of the bars shown above and below the map
+.gn-map-viewer-height(@bars-height) {
+  height: calc(~"100vh - @{bars-height}");
+  .panel-tools {
+    max-height: calc(~"100vh - @{bars-height} - 67px");
+  }
+}
+
 [gn-main-viewer] {
   padding: 20px;
   position: relative;
   background-color: @gn-background-color;
-  height: calc(
-    ~"100vh - @{gn-header-height} - @{gn-menubar-height} -  @{gn-crumbpath-height} - @{gn-bottombar-height}"
-  );
+  .gn-map-viewer-height((@gn-topbar-height + @gn-crumbpath-height + @gn-bottombar-height));
   min-height: 250px;
   width: 100% !important;
   [ol-map] {
@@ -2177,11 +2188,6 @@ p {
   .tools,
   .search-container {
     margin: 20px;
-  }
-  .panel-tools {
-    max-height: calc(
-      ~"100vh - @{gn-header-height} - @{gn-menubar-height} -  @{gn-crumbpath-height} - @{gn-bottombar-height} - 67px"
-    );
   }
   [gn-projection-switcher] {
     .input-group-addon {
@@ -2251,6 +2257,59 @@ p {
     .control-tools {
       bottom: 1em;
     }
+  }
+}
+.gn-logo-in-header {
+  .gn-header {
+    height: @gn-header-height;
+    > .container,
+    > .container-fluid {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      > .row {
+        flex: 1;
+      }
+    }
+    img {
+      max-height: @gn-header-height;
+    }
+  }
+  [gn-main-viewer] {
+    .gn-map-viewer-height((@gn-header-height + @gn-topbar-height + @gn-crumbpath-height + @gn-bottombar-height));
+  }
+}
+.gn-hide-footer {
+  .gn-search-page {
+    padding-bottom: 0;
+  }
+  [gn-main-viewer] {
+    .gn-map-viewer-height((@gn-topbar-height + @gn-crumbpath-height));
+    // core sets the map to 100vh - 51px without the footer
+    [ol-map] {
+      height: 100%;
+    }
+  }
+  &.gn-logo-in-header [gn-main-viewer] {
+    .gn-map-viewer-height((@gn-header-height + @gn-topbar-height + @gn-crumbpath-height));
+  }
+}
+// header turned off (mods.header.enabled): the header and top bar are hidden with
+// ng-show, and no body class tells, so only the breadcrumbs and footer remain
+.gn-top-bar.ng-hide ~ .gn-search-page [gn-main-viewer] {
+  .gn-map-viewer-height((@gn-crumbpath-height + @gn-bottombar-height));
+}
+.gn-hide-footer .gn-top-bar.ng-hide ~ .gn-search-page [gn-main-viewer] {
+  .gn-map-viewer-height(@gn-crumbpath-height);
+}
+// fixed header: leave room for the full top bar (core uses the menu bar height)
+[ng-app^="gn_search_"] body.gn-header-fixed {
+  padding-top: @gn-topbar-height;
+  &.gn-logo-in-header {
+    padding-top: (@gn-header-height + @gn-topbar-height);
+  }
+  &:has(.gn-top-bar.ng-hide) {
+    padding-top: 0;
   }
 }
 
