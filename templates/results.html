@@ -8,6 +8,11 @@
   <div class="row gn-row-results">
     <div data-ng-class="fluidLayout ? 'container-fluid' : 'container'">
       <div class="col-md-9 col-md-offset-3">
+        <p class="sr-only" role="status">
+          <span data-ng-if="!searching && searchResults.count > 0"
+            >{{searchResults.count}} {{'resultsFound' | translate}}</span
+          >
+        </p>
         <div
           class="gn-row-tools gn-noborder-bottom flex-wrap flex-align-center flex-gap-10"
           data-ng-show="searchResults.records.length > 0"
